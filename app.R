@@ -21,10 +21,14 @@ server <- function(input, output, session) {
 	sim <- reactive({
 		validate(need(input$n > 2 * input$n0, "Number of patients must exceed 2 × burn-in."))
 		set.seed(input$seed)
-		simulate_stage1(input$theta_A, input$theta_B, input$n, input$n0)
+		d <- simulate_stage1(input$theta_A, input$theta_B, input$n, input$n0)
+		list(data = d,
+			theta_A = input$theta_A, theta_B = input$theta_B, n0 = input$n0, seed = input$seed
+		)
 	}) |> bindEvent(input$run)
 	output$path <- renderPlot({
-		d <- sim()
+		s <- sim()
+		d <- s$data
 		par(mfrow = c(1, 2))
 		plot(d$patient, d$prob_A, type = "l", ylim = c(0, 1),
      			xlab = "Patient", ylab = "P(allocate A)",
@@ -33,20 +37,21 @@ server <- function(input, output, session) {
 		abline(v = 2 * input$n0 + 0.5, lty = 3)
 	})
 	output$summary <- renderTable({
-		d   <- sim()
+		s <- sim()
+		d <- s$data
 		isA <- d$treatment == "A"                  # TRUE/FALSE for each patient
 		adapt <- -seq_len(2 * input$n0)            # drops the burn-in rows when used as an index
 
-		n_A   <- sum(isA)                          # TRUE counts as 1, so this counts A patients
-		n_B   <- sum(!isA)
+		n_A <- sum(isA)                          # TRUE counts as 1, so this counts A patients
+		n_B <- sum(!isA)
 		prop_A <- mean(isA[adapt])                 # proportion on A after the burn-in
 		target <- R_A(input$theta_A, input$theta_B)
-		th_A  <- 1 / mean(d$response[isA])         # MLE from all A responses
-		th_B  <- 1 / mean(d$response[!isA])
+		th_A <- 1 / mean(d$response[isA])         # MLE from all A responses
+		th_B <- 1 / mean(d$response[!isA])
 
 		data.frame(
   			Quantity = c("Patients on A", "Patients on B", "Proportion on A (after burn-in)",
-				"Target R_A", "Final θ̂_A", "Final θ̂_B"),
+				"Target R_A", "Final thetahat_A", "Final thetahat_B"),
 			Value = c(n_A, n_B, sprintf("%.3f", prop_A), sprintf("%.3f", target),
 				sprintf("%.3f", th_A), sprintf("%.3f", th_B))
 		)
