@@ -1,0 +1,1 @@
+This is an implementation in the R shiny dashboard for a probability-based response-adaptive allocation design in crossover clinical trials.
