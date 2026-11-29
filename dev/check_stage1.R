@@ -1,4 +1,5 @@
-# dev/check_stage1.R — checks for the stage-1 engine
+# dev/check_stage1.R — checks for the stage-1 (period-1) design:
+#   R_A(), simulate_stage1(), z_stat_stage1()
 # Run from the project root with:  source("dev/check_stage1.R")
 
 source("R/engine.R")
@@ -27,6 +28,16 @@ XB <- rgeom(M, theta_B) + 1L
 R_mc <- mean(XA < XB) + 0.5 * mean(XA == XB)
 # each term takes values in {0, 1/2, 1}, so its variance is at most 1/4
 stopifnot(abs(R_mc - target) < 4 * sqrt(0.25 / M))
+
+# ---- 2b. z_stat_stage1(): hand-computed cases -------------------------------
+d_toy <- data.frame(treatment = c("A", "A", "B", "B"),
+                    response  = c(1, 1, 2, 2))
+# theta0 = 4/6, numerator = 1, denominator = 4 / (3 * sqrt(3)), so Z = 3 * sqrt(3) / 4
+stopifnot(isTRUE(all.equal(z_stat_stage1(d_toy), 3 * sqrt(3) / 4)))   # = 1.299...
+
+d_ones <- data.frame(treatment = c("A", "A", "B", "B"),
+                     response  = c(1, 1, 1, 1))
+stopifnot(z_stat_stage1(d_ones) == 0)                                  # all responses 1
 
 # ---- 3. One long trial under the alternative --------------------------------
 sim <- simulate_stage1(theta_A, theta_B, n, n0)
@@ -66,15 +77,24 @@ stopifnot(
 alloc <- mean(sim$treatment[-burn] == "A")
 stopifnot(abs(alloc - target) < 0.05)
 
-cat(sprintf("Alternative: alloc to A = %.3f (target %.3f), theta_hat_A = %.3f, theta_hat_B = %.3f\n",
-            alloc, target, sim$theta_hat_A[n], sim$theta_hat_B[n]))
+# Test: with n = 5000 and theta_A - theta_B = 0.3, Z1 should be far above 1.645
+# (its rough expected size here is about 28)
+z_alt <- z_stat_stage1(sim)
+stopifnot(z_alt > 10)
+
+cat(sprintf("Alternative: alloc to A = %.3f (target %.3f), theta_hat_A = %.3f, theta_hat_B = %.3f, Z1 = %.2f\n",
+            alloc, target, sim$theta_hat_A[n], sim$theta_hat_B[n], z_alt))
 
 # ---- 4. One long trial under the null ---------------------------------------
 sim0   <- simulate_stage1(0.4, 0.4, n, n0)
 alloc0 <- mean(sim0$treatment[-burn] == "A")
 stopifnot(abs(alloc0 - 0.5) < 0.05)
 
-cat(sprintf("Null: alloc to A = %.3f (target 0.500)\n", alloc0))
+# Test: under H0, Z1 is approximately N(0, 1), so |Z1| < 4 almost surely
+z_null <- z_stat_stage1(sim0)
+stopifnot(abs(z_null) < 4)
+
+cat(sprintf("Null: alloc to A = %.3f (target 0.500), Z1 = %.2f\n", alloc0, z_null))
 
 # ---- 5. Input validation ----------------------------------------------------
 expect_error <- function(expr) {
