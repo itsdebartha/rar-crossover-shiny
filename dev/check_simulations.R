@@ -66,6 +66,14 @@ target <- R_A(0.7, 0.4)
 # use noisy estimates; 0.03 allows for that finite-sample gap
 stopifnot(abs(alloc$summary$mean_prop_A - target) < 0.03)
 
+# ---- 5b. inferior_count(): hand-computed cases -------------------------------
+# n = 200, n0 = 6, so 188 patients are allocated adaptively
+stopifnot(
+  isTRUE(all.equal(inferior_count(0.7, 0.4, 200, 6, 0.67), 6 + 188 * 0.33)),  # B inferior
+  isTRUE(all.equal(inferior_count(0.4, 0.7, 200, 6, 0.33), 6 + 188 * 0.33)),  # A inferior
+  is.na(inferior_count(0.4, 0.4, 200, 6, 0.50))                               # no inferior arm
+)
+
 # ---- 6. Report --------------------------------------------------------------
 report <- rbind(
   cbind(scenario = "H0: 0.4 vs 0.4", null$summary),

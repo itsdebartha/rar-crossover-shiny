@@ -80,3 +80,14 @@ summarise_sims <- function(res) {
 	mc_se <- sqrt(rej_rate * (1 - rej_rate) / M)
 	data.frame(M, mean_prop_A, sd_prop_A, rej_rate, mc_se)
 }
+
+inferior_count <- function(theta_A, theta_B, n, n0, mean_prop_A) {
+	n_adapt <- n - 2 * n0
+	if(theta_A > theta_B) {
+		n0 + n_adapt * (1 - mean_prop_A)
+	} else if(theta_A < theta_B) {
+		n0 + n_adapt * mean_prop_A
+	} else {
+		NA
+	}
+}
