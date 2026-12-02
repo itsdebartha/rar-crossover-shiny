@@ -3,9 +3,15 @@ library(bslib)
 
 ui <- page_navbar(
 		title = "Response-adaptive crossover design",
+		header = tags$head(tags$style(HTML("
+					.value-box-title { font-size: 0.9rem; }
+					.value-box-value { font-size:1.6rem; }
+					")
+				)
+			),
 		nav_panel("Single trial",
     			layout_sidebar(
-      				sidebar = sidebar(
+      				sidebar = sidebar(width = 220,
         						sliderInput("theta_A", "theta_A (true success probability of A)",
                     						min = 0.05, max = 0.95, value = 0.7, step = 0.05),
         						sliderInput("theta_B", "theta_B (true success probability of B)",
@@ -21,7 +27,7 @@ ui <- page_navbar(
 				),                                            # closes nav_panel 1
 		nav_panel("Operating characteristics",
 			layout_sidebar(
-					sidebar = sidebar(
+					sidebar = sidebar(width = 220,
         						sliderInput("oc_theta_A", "theta_A (true success probability of A)",
                     						min = 0.05, max = 0.95, value = 0.7, step = 0.05),
         						sliderInput("oc_theta_B", "theta_B (true success probability of B)",
@@ -32,7 +38,8 @@ ui <- page_navbar(
         						numericInput("oc_seed", "Random seed", value = 1),
         						actionButton("oc_run", "Run simulations")
       						),
-					layout_columns(
+					layout_column_wrap(
+							width = "180px", fill = FALSE,
 							value_box(title = "Allocations to A",
 								value = textOutput("vb_alloc"),
 								textOutput("vb_alloc_sub")
