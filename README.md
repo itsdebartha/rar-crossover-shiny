@@ -118,7 +118,7 @@ All calculations live in `R/engine.R` and are checked by the scripts in `dev/`. 
 - [x] Stage-1 (first-period) adaptive allocation and single-trial view
 - [x] Monte Carlo operating characteristics: allocation, type I error, power
 - [ ] Stage-2 (second-period) allocation with response-dependent link functions (exponential and inverse-linear)
-- [ ] Public deployment
+- [x] Public deployment
 
 ---
 
