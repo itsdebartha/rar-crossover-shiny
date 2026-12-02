@@ -4,7 +4,7 @@
 
 An R Shiny dashboard for exploring a **probability-based response-adaptive allocation design** for clinical trials with time-to-first-success (geometric) responses. As patients' responses arrive, the design shifts allocation toward the treatment that appears to be performing better, so fewer patients receive the inferior treatment, while still supporting a formal test of whether one treatment is better.
 
-**Live app:** *coming soon*
+**Live app:** Please click [here](https://itsdebartha.github.io/rar-crossover-shiny/) to access the live app.
 
 The app is built on my MSc dissertation, *Probability-based Response-adaptive Allocation Design in Crossover Trials* (Presidency University, Kolkata, 2024; supervised by Dr. Saurav De). The original Julia code is in [Masters-Project](https://github.com/itsdebartha/Masters-Project).
 
