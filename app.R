@@ -132,18 +132,8 @@ server <- function(input, output, session) {
 
 	output$vb_inf <- renderText({
 						s <- oc()
-						n_adapt <- s$n - 2 * s$n0
-						p <- s$summary$mean_prop_A
-						
-						if(s$theta_A > s$theta_B) {
-						count <- s$n0 + n_adapt * (1 - p)
-						sprintf("%.1f of %d", count, s$n)
-						} else if(s$theta_A < s$theta_B) {
-						count <- s$n0 + n_adapt * p
-						sprintf("%.1f of %d", count, s$n)
-						} else {
-						"_"
-						}
+						count <- inferior_count(s$theta_A, s$theta_B, s$n, s$n0, s$summary$mean_prop_A)
+						if(is.na(count)) "n/a" else sprintf("%.1f of %d", count, s$n)
 						})
 	output$vb_inf_sub <- renderText({
 						s <- oc()
